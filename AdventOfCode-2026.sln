@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventOfCode-2026-1", "AdventOfCode-2026-1\AdventOfCode-2026-1.csproj", "{48DC74ED-6F40-4B7B-9524-E2F06E5D4E04}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Day1", "Day1\Day1.csproj", "{48DC74ED-6F40-4B7B-9524-E2F06E5D4E04}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
