@@ -58,26 +58,133 @@ using System.Text.RegularExpressions;
     return (allRules, variableNames);
 }
 
+List<float[]> BuildMatrix(List<Rule> rules, Dictionary<string,int> variableIndices)
+{
+    int rowLength = variableIndices.Count + 2;
+    int xidx = variableIndices.Count;
+    int yidx = xidx + 1;
+    
+    List<float[]> matrix = [];
+    
+    foreach (var rule in rules)
+    {
+        float[] row = new float[rowLength];
+
+        switch (rule)
+        {
+            case ExactRule r:
+                row[variableIndices[r.Name]] = 1;
+                row[xidx] = r.Position.X;
+                row[yidx] = r.Position.Y;
+                break;
+            case BetweenRule r:
+                row[variableIndices[r.Name]] = 1;
+                row[variableIndices[r.C1]] = -0.5f;
+                row[variableIndices[r.C2]] = -0.5f;
+                break;
+            case FromRule r:
+                // y = x + (a,b)
+                // y - x = (a,b)
+                row[variableIndices[r.Name]] = 1;
+                row[variableIndices[r.Origin]] = -1;
+                row[xidx] = r.Offset.X;
+                row[yidx] = r.Offset.Y;
+                break;
+        }
+
+        matrix.Add(row);
+    }
+
+    return matrix;
+}
+
+void PrintMatrix(List<float[]> matrix)
+{
+    for (int i = 0; i < matrix.Count; i++)
+    {
+        for (int j = 0; j < matrix[0].Length; j++)
+        {
+            Console.Write($"{matrix[i][j],4:F1}  ");
+        }
+
+        Console.WriteLine();
+    }
+
+    Console.WriteLine();
+}
+
+// Reduce the input augmented matrix to row canonical form
+float[][] ReduceMatrix(List<float[]> matrix, int augmentedColumns)
+{
+    int mHeight = matrix.Count;
+    int mWidth = matrix[0].Length;
+
+    // k is the next row to swap to.  If no variables are free, k = c
+    // If a variable turns out to be free, k will no longer be the same as c
+    int k = 0;
+    
+    // For each column:
+    // * Find the row with the largest value in that column
+    // * Swap that row 
+    // * Make all other rows have value zero in that column
+    // * Normalize the row used earlier
+    for (int c = 0; c < mWidth - augmentedColumns && k < mHeight; c++)
+    {
+        var matrixWithIndices = matrix.Select((r, idx) => (r, idx));
+        var (row, rowIndex) = matrixWithIndices.Skip(k).OrderByDescending(ri => Math.Abs(ri.r[c])).First();
+
+        if (row[c] == 0)
+        {
+            continue;
+        }
+
+        (matrix[k], matrix[rowIndex]) = (matrix[rowIndex], matrix[k]);
+        
+        for (int i = 0; i < mHeight; i++)
+        {
+            if (i == k) continue;
+
+            float pivot = matrix[i][c] / matrix[k][c];
+            
+            for (int j = 0; j < mWidth; j++)
+            {
+                matrix[i][j] -= pivot * matrix[k][j];
+            }
+        }
+
+        float rowFactor = matrix[k][c];
+        for (int j = 0; j < mWidth; j++)
+        {
+            matrix[k][j] /= rowFactor;
+        }
+        
+        k++;
+    }
+    
+    return matrix.ToArray();
+}
+
 string input = Console.In.ReadToEnd();
 var (rules, variables) = ParseInput(input);
 
-throw new NotImplementedException();
+// Force variable "X" to have index 0 so it is always calculated by
+// the Gauss-Jordan elimination
+variables.Remove("X");
+var variableIndices = variables
+        .Select((v, i) => new KeyValuePair<string, int>(v, i+1))
+        .ToDictionary();
+variableIndices["X"] = 0;
+
+// Indices of the columns representing the X and Y coordinates
+int xidx = variableIndices.Count;
+int yidx = xidx + 1;
+
+var matrix = BuildMatrix(rules, variableIndices);
+var reduced = ReduceMatrix(matrix, 1);
+
+Console.WriteLine("X is at {0},{1}", reduced[0][xidx], reduced[1][yidx]);
 
 record ExactRule(string Name, (int X, int Y) Position);
-
 record BetweenRule(string Name, string C1, string C2);
-
 record FromRule(string Name, (int X, int Y) Offset, string Origin);
-
-union Rule(ExactRule, BetweenRule, FromRule)
-{
-    public string GetName()
-    {
-        return this switch
-        {
-            ExactRule r => r.Name,
-            BetweenRule r => r.Name,
-            FromRule r => r.Name
-        };
-    }
-}
+union Rule(ExactRule, BetweenRule, FromRule);
