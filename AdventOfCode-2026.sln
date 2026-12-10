@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Day8", "Day8\Day8.csproj", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Week1", "Week1", "{5CF531D6-9E87-487F-ADB7-C855D777FAFD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Day9", "Day9\Day9.csproj", "{5DC00267-22F2-45EF-9217-C80BB1BB2CB7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -56,6 +58,10 @@ Global
 		{6F289964-2779-4205-93CF-25C45520057A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6F289964-2779-4205-93CF-25C45520057A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6F289964-2779-4205-93CF-25C45520057A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5DC00267-22F2-45EF-9217-C80BB1BB2CB7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5DC00267-22F2-45EF-9217-C80BB1BB2CB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5DC00267-22F2-45EF-9217-C80BB1BB2CB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5DC00267-22F2-45EF-9217-C80BB1BB2CB7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{48DC74ED-6F40-4B7B-9524-E2F06E5D4E04} = {5CF531D6-9E87-487F-ADB7-C855D777FAFD}
